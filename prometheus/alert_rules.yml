@@ -1,0 +1,94 @@
+groups:
+  - name: slo-burn-rate-alerts
+    rules:
+      - alert: AvailabilitySLOBurnRateCritical
+        expr: |
+          (
+            (
+              (1 - (sum(rate(http_requests_total{status!~"5.."}[5m])) / sum(rate(http_requests_total[5m]))))
+              / 0.001
+            ) > 14.4
+          )
+          and
+          (
+            (
+              (1 - (sum(rate(http_requests_total{status!~"5.."}[1h])) / sum(rate(http_requests_total[1h]))))
+              / 0.001
+            ) > 14.4
+          )
+        for: 2m
+        labels:
+          severity: critical
+          slo: availability
+        annotations:
+          summary: "Critical availability SLO burn rate (>14.4x)"
+          description: "Availability SLO (99.9%) burn rate exceeded 14.4x in 5m and 1h windows."
+
+      - alert: AvailabilitySLOBurnRateWarning
+        expr: |
+          (
+            (
+              (1 - (sum(rate(http_requests_total{status!~"5.."}[30m])) / sum(rate(http_requests_total[30m]))))
+              / 0.001
+            ) > 6
+          )
+          and
+          (
+            (
+              (1 - (sum(rate(http_requests_total{status!~"5.."}[6h])) / sum(rate(http_requests_total[6h]))))
+              / 0.001
+            ) > 6
+          )
+        for: 5m
+        labels:
+          severity: warning
+          slo: availability
+        annotations:
+          summary: "Warning availability SLO burn rate (>6x)"
+          description: "Availability SLO (99.9%) burn rate exceeded 6x in 30m and 6h windows."
+
+      - alert: LatencySLOBurnRateCritical
+        expr: |
+          (
+            (
+              (1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[5m])) / sum(rate(http_request_duration_seconds_count[5m]))))
+              / 0.01
+            ) > 14.4
+          )
+          and
+          (
+            (
+              (1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[1h])) / sum(rate(http_request_duration_seconds_count[1h]))))
+              / 0.01
+            ) > 14.4
+          )
+        for: 2m
+        labels:
+          severity: critical
+          slo: latency
+        annotations:
+          summary: "Critical latency SLO burn rate (>14.4x)"
+          description: "Latency SLO (99% <300ms) burn rate exceeded 14.4x in 5m and 1h windows."
+
+      - alert: LatencySLOBurnRateWarning
+        expr: |
+          (
+            (
+              (1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[30m])) / sum(rate(http_request_duration_seconds_count[30m]))))
+              / 0.01
+            ) > 6
+          )
+          and
+          (
+            (
+              (1 - (sum(rate(http_request_duration_seconds_bucket{le="0.3"}[6h])) / sum(rate(http_request_duration_seconds_count[6h]))))
+              / 0.01
+            ) > 6
+          )
+        for: 5m
+        labels:
+          severity: warning
+          slo: latency
+        annotations:
+          summary: "Warning latency SLO burn rate (>6x)"
+          description: "Latency SLO (99% <300ms) burn rate exceeded 6x in 30m and 6h windows."
